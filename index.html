@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productivity Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js">
+</head>
+<body>
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <h2><i class="fas fa-user-circle"></i> Welcome to Productivity Pro</h2>
+            <div class="login-form">
+                <input type="text" id="username" placeholder="Enter your name" required>
+                <input type="email" id="useremail" placeholder="Email (optional)">
+                <button id="loginBtn" class="btn-primary">Start Tracking</button>
+                <p class="demo-note">Your data will be saved to your account</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container" style="display: none;">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <h1><i class="fas fa-rocket"></i> Productivity Pro</h1>
+                <div class="user-info">
+                    <i class="fas fa-user"></i>
+                    <span id="currentUser">Guest</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="date-display">
+                    <i class="fas fa-calendar"></i>
+                    <span id="currentDate">Loading...</span>
+                </div>
+                <button id="syncBtn" class="btn-icon" title="Sync Data">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+                <button id="themeToggle" class="btn-icon" title="Toggle Theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <!-- Navigation Sidebar -->
+            <nav class="app-sidebar">
+                <div class="nav-item active" data-corner="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" data-corner="finance">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>Finance Corner</span>
+                </div>
+                <div class="nav-item" data-corner="study">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>Study Tracker</span>
+                </div>
+                <div class="nav-item" data-corner="ielts">
+                    <i class="fas fa-language"></i>
+                    <span>IELTS Corner</span>
+                </div>
+                <div class="nav-item" data-corner="vocabulary">
+                    <i class="fas fa-book"></i>
+                    <span>Vocabulary</span>
+                </div>
+                <div class="nav-item" data-corner="goals">
+                    <i class="fas fa-bullseye"></i>
+                    <span>Daily Goals</span>
+                </div>
+                <div class="nav-item" data-corner="notes">
+                    <i class="fas fa-sticky-note"></i>
+                    <span>Notes & Files</span>
+                </div>
+                <div class="nav-item" data-corner="reminders">
+                    <i class="fas fa-bell"></i>
+                    <span>Reminders</span>
+                </div>
+                <div class="logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </div>
+            </nav>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Dashboard -->
+                <div class="corner-section active" id="dashboard">
+                    <h2><i class="fas fa-chart-line"></i> Today's Overview</h2>
+                    <div class="dashboard-grid">
+                        <!-- Dashboard widgets will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Finance Corner -->
+                <div class="corner-section" id="finance">
+                    <h2><i class="fas fa-money-bill-wave"></i> Finance Corner</h2>
+                    <div class="finance-grid">
+                        <div class="finance-card">
+                            <h3><i class="fas fa-plus-circle"></i> Add Income</h3>
+                            <input type="number" id="incomeAmount" placeholder="Amount">
+                            <input type="text" id="incomeSource" placeholder="Source">
+                            <button class="btn-primary" id="addIncome">Add Income</button>
+                        </div>
+                        <div class="finance-card">
+                            <h3><i class="fas fa-minus-circle"></i> Add Expense</h3>
+                            <input type="number" id="expenseAmount" placeholder="Amount">
+                            <input type="text" id="expenseCategory" placeholder="Category">
+                            <button class="btn-primary" id="addExpense">Add Expense</button>
+                        </div>
+                        <div class="finance-card summary">
+                            <h3><i class="fas fa-chart-pie"></i> Summary</h3>
+                            <div class="summary-item">
+                                <span>Today's Balance:</span>
+                                <span id="todayBalance">$0.00</span>
+                            </div>
+                            <div class="summary-item">
+                                <span>Weekly Total:</span>
+                                <span id="weeklyBalance">$0.00</span>
+                            </div>
+                            <div class="summary-item">
+                                <span>Monthly Total:</span>
+                                <span id="monthlyBalance">$0.00</span>
+                            </div>
+                        </div>
+                        <div class="finance-card chart">
+                            <h3><i class="fas fa-chart-bar"></i> Spending vs Income</h3>
+                            <canvas id="financeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Study Tracker Corner -->
+                <div class="corner-section" id="study">
+                    <h2><i class="fas fa-graduation-cap"></i> Study Tracker</h2>
+                    <div class="study-grid">
+                        <div class="study-card timer">
+                            <h3><i class="fas fa-clock"></i> Study Timer</h3>
+                            <div class="timer-display" id="studyTimer">00:00:00</div>
+                            <div class="timer-controls">
+                                <button class="btn-success" id="startTimer">Start</button>
+                                <button class="btn-warning" id="pauseTimer">Pause</button>
+                                <button class="btn-danger" id="stopTimer">Stop</button>
+                            </div>
+                            <div class="target-setter">
+                                <input type="number" id="dailyTarget" placeholder="Daily target (hours)" min="1" max="24">
+                                <button class="btn-primary" id="setTarget">Set Target</button>
+                            </div>
+                        </div>
+                        <div class="study-card stats">
+                            <h3><i class="fas fa-chart-line"></i> Today's Stats</h3>
+                            <div class="stat-item">
+                                <span>Total Studied:</span>
+                                <span id="totalStudied">0h 0m</span>
+                            </div>
+                            <div class="stat-item">
+                                <span>Daily Target:</span>
+                                <span id="currentTarget">0 hours</span>
+                            </div>
+                            <div class="stat-item">
+                                <span>Target Progress:</span>
+                                <span id="targetProgress">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="targetProgressBar"></div>
+                            </div>
+                        </div>
+                        <div class="study-card chart">
+                            <h3><i class="fas fa-chart-bar"></i> Progress Chart</h3>
+                            <canvas id="studyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- IELTS Corner -->
+                <div class="corner-section" id="ielts">
+                    <h2><i class="fas fa-language"></i> IELTS Corner</h2>
+                    <div class="ielts-grid">
+                        <div class="ielts-module" data-module="listening">
+                            <h3><i class="fas fa-headphones"></i> Listening</h3>
+                            <div class="module-timer" id="listeningTimer">00:00:00</div>
+                            <button class="btn-primary module-start">Start Session</button>
+                            <div class="module-stats">
+                                <span>Today: <span id="listeningToday">0h</span></span>
+                                <span>Weekly: <span id="listeningWeekly">0h</span></span>
+                            </div>
+                        </div>
+                        <div class="ielts-module" data-module="reading">
+                            <h3><i class="fas fa-book-open"></i> Reading</h3>
+                            <div class="module-timer" id="readingTimer">00:00:00</div>
+                            <button class="btn-primary module-start">Start Session</button>
+                            <div class="module-stats">
+                                <span>Today: <span id="readingToday">0h</span></span>
+                                <span>Weekly: <span id="readingWeekly">0h</span></span>
+                            </div>
+                        </div>
+                        <div class="ielts-module" data-module="writing">
+                            <h3><i class="fas fa-pen"></i> Writing</h3>
+                            <div class="module-timer" id="writingTimer">00:00:00</div>
+                            <button class="btn-primary module-start">Start Session</button>
+                            <div class="module-stats">
+                                <span>Today: <span id="writingToday">0h</span></span>
+                                <span>Weekly: <span id="writingWeekly">0h</span></span>
+                            </div>
+                        </div>
+                        <div class="ielts-module" data-module="speaking">
+                            <h3><i class="fas fa-comments"></i> Speaking</h3>
+                            <div class="module-timer" id="speakingTimer">00:00:00</div>
+                            <button class="btn-primary module-start">Start Session</button>
+                            <div class="module-stats">
+                                <span>Today: <span id="speakingToday">0h</span></span>
+                                <span>Weekly: <span id="speakingWeekly">0h</span></span>
+                            </div>
+                        </div>
+                        <div class="ielts-progress">
+                            <h3><i class="fas fa-trend-up"></i> Progress Overview</h3>
+                            <canvas id="ieltsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vocabulary Corner -->
+                <div class="corner-section" id="vocabulary">
+                    <h2><i class="fas fa-book"></i> Vocabulary Corner</h2>
+                    <div class="vocab-grid">
+                        <div class="vocab-input">
+                            <h3><i class="fas fa-plus"></i> Add New Words</h3>
+                            <div class="input-group">
+                                <input type="number" id="newWordsCount" placeholder="Number of words learned" min="1">
+                                <button class="btn-primary" id="addWords">Add Words</button>
+                            </div>
+                            <div class="quick-actions">
+                                <button class="btn-outline" id="add10Words">+10 Words</button>
+                                <button class="btn-outline" id="add20Words">+20 Words</button>
+                                <button class="btn-outline" id="add50Words">+50 Words</button>
+                            </div>
+                        </div>
+                        <div class="vocab-stats">
+                            <h3><i class="fas fa-chart-line"></i> Vocabulary Stats</h3>
+                            <div class="stat-card">
+                                <i class="fas fa-calendar-day"></i>
+                                <div>
+                                    <h4>Today</h4>
+                                    <p id="wordsToday">0 words</p>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <i class="fas fa-calendar-week"></i>
+                                <div>
+                                    <h4>This Week</h4>
+                                    <p id="wordsWeek">0 words</p>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <i class="fas fa-calendar-alt"></i>
+                                <div>
+                                    <h4>Total Words</h4>
+                                    <p id="wordsTotal">0 words</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="vocab-chart">
+                            <h3><i class="fas fa-chart-line"></i> Progress Chart</h3>
+                            <canvas id="vocabChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daily Goals Corner -->
+                <div class="corner-section" id="goals">
+                    <h2><i class="fas fa-bullseye"></i> Daily Goals Corner</h2>
+                    <div class="goals-grid">
+                        <div class="goals-input">
+                            <h3><i class="fas fa-plus-circle"></i> Add New Goal</h3>
+                            <input type="text" id="newGoal" placeholder="Enter your goal">
+                            <select id="goalCategory">
+                                <option value="general">General</option>
+                                <option value="study">Study</option>
+                                <option value="finance">Finance</option>
+                                <option value="health">Health</option>
+                                <option value="personal">Personal</option>
+                            </select>
+                            <button class="btn-primary" id="addGoal">Add Goal</button>
+                        </div>
+                        <div class="goals-list">
+                            <h3><i class="fas fa-list-check"></i> Today's Goals</h3>
+                            <div class="goals-container" id="goalsContainer">
+                                <!-- Goals will be added here -->
+                            </div>
+                            <div class="goals-summary">
+                                <div class="summary-card">
+                                    <h4>Completion Rate</h4>
+                                    <div class="percentage" id="completionRate">0%</div>
+                                </div>
+                                <div class="summary-card">
+                                    <h4>Total Goals</h4>
+                                    <div class="count" id="totalGoals">0</div>
+                                </div>
+                                <div class="summary-card">
+                                    <h4>Completed</h4>
+                                    <div class="count" id="completedGoals">0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes & Files Corner -->
+                <div class="corner-section" id="notes">
+                    <h2><i class="fas fa-sticky-note"></i> Notes & Files Corner</h2>
+                    <div class="notes-grid">
+                        <div class="notes-input">
+                            <h3><i class="fas fa-edit"></i> Add New Note</h3>
+                            <input type="text" id="noteTitle" placeholder="Note title">
+                            <textarea id="noteContent" placeholder="Write your note here..."></textarea>
+                            <div class="file-upload">
+                                <label for="fileUpload" class="btn-outline">
+                                    <i class="fas fa-paperclip"></i> Attach File
+                                </label>
+                                <input type="file" id="fileUpload" multiple style="display: none;">
+                                <span id="fileCount">No files selected</span>
+                            </div>
+                            <button class="btn-primary" id="saveNote">Save Note</button>
+                        </div>
+                        <div class="notes-list">
+                            <h3><i class="fas fa-history"></i> Recent Notes & Files</h3>
+                            <div class="notes-container" id="notesContainer">
+                                <!-- Notes will be added here -->
+                            </div>
+                        </div>
+                        <div class="shared-files">
+                            <h3><i class="fas fa-share-alt"></i> Shared Files</h3>
+                            <div class="files-container" id="filesContainer">
+                                <!-- Shared files will be added here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reminders Corner -->
+                <div class="corner-section" id="reminders">
+                    <h2><i class="fas fa-bell"></i> Reminders Corner</h2>
+                    <div class="reminders-grid">
+                        <div class="reminder-input">
+                            <h3><i class="fas fa-plus-circle"></i> Set New Reminder</h3>
+                            <input type="text" id="reminderText" placeholder="Reminder text">
+                            <input type="time" id="reminderTime" value="23:58">
+                            <div class="checkbox-group">
+                                <label>
+                                    <input type="checkbox" id="dailyRepeat">
+                                    Repeat daily
+                                </label>
+                                <label>
+                                    <input type="checkbox" id="notificationEnabled" checked>
+                                    Enable notification
+                                </label>
+                            </div>
+                            <button class="btn-primary" id="setReminder">Set Reminder</button>
+                        </div>
+                        <div class="reminders-list">
+                            <h3><i class="fas fa-list"></i> Active Reminders</h3>
+                            <div class="reminders-container" id="remindersContainer">
+                                <!-- Reminders will be added here -->
+                            </div>
+                        </div>
+                        <div class="reminder-settings">
+                            <h3><i class="fas fa-cog"></i> Notification Settings</h3>
+                            <div class="settings-group">
+                                <label>
+                                    <input type="checkbox" id="enableAll" checked>
+                                    Enable all notifications
+                                </label>
+                                <label>
+                                    <input type="checkbox" id="enableSound" checked>
+                                    Enable sound
+                                </label>
+                                <label>
+                                    <input type="checkbox" id="enableVibration">
+                                    Enable vibration
+                                </label>
+                            </div>
+                            <div class="notification-test">
+                                <button class="btn-outline" id="testNotification">
+                                    <i class="fas fa-bell"></i> Test Notification
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Notification Toast -->
+        <div id="notificationToast" class="toast">
+            <div class="toast-content">
+                <i class="fas fa-bell"></i>
+                <span id="toastMessage">Notification message</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
